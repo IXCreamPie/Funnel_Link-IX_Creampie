@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IXCreamPie</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    background: #fdfdfd;
+}
+h1, h2 {
+    text-align: center;
+}
+#content {
+    border: 1px solid #ccc;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+.card {
+    border: 1px solid #aaa;
+    margin: 10px;
+    padding: 10px;
+}
+img.dynamic-image {
+    max-width: 100%;
+    height: auto;
+}
+form {
+    display: flex;
+    flex-direction: column;
+    max-width: 400px;
+    margin: 0 auto;
+}
+form input, form button {
+    margin: 5px 0;
+    padding: 10px;
+    font-size: 16px;
+}
+button {
+    cursor: pointer;
+    background-color: #007BFF;
+    color: white;
+    border: none;
+}
+button:hover {
+    background-color: #0056b3;
+}
+</style>
+</head>
+<body>
+<h1>IXCreamPie Page</h1>
+
+<div id="content">
+    <p>Loading content...</p>
+</div>
+
+<h2>Submit Data</h2>
+<form id="ixForm">
+    <input type="text" id="field1" placeholder="Field 1" required>
+    <input type="text" id="field2" placeholder="Field 2" required>
+    <button type="submit">Submit</button>
+</form>
+
+<script>
+// === Configuration ===
+const API_KEY = "YOUR_API_KEY"; // Replace with your Clappia API key
+const WORKSPACE_ID = "IXC618193";
+const APP_ID = "UNY991094";
+const PAGE_ID = "UNY991094"; // single-page app
+
+const contentDiv = document.getElementById("content");
+const form = document.getElementById("ixForm");
+
+// === Fetch data from Clappia API ===
+async function fetchData() {
+    try {
+        const res = await fetch(`https://api.clappia.com/v1/apps/${APP_ID}/pages/${PAGE_ID}/records`, {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${API_KEY}`,
+                "Content-Type": "application/json"
+            }
+        });
+        const data = await res.json();
+        renderData(data);
+    } catch (err) {
+        contentDiv.innerHTML = `<p style="color:red;">Error loading data: ${err}</p>`;
+    }
+}
+
+// === Render data dynamically ===
+function renderData(data) {
+    if (!data || !data.records || data.records.length === 0) {
+        contentDiv.innerHTML = "<p>No data found.</p>";
+        return;
+    }
+
+    contentDiv.innerHTML = "";
+    data.records.forEach(record => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <p><strong>Field1:</strong> ${record.field1 || ""}</p>
+            <p><strong>Field2:</strong> ${record.field2 || ""}</p>
+        `;
+
+        // Render image if present
+        if (record.image_url) {
+            const img = document.createElement("img");
+            img.src = record.image_url;
+            img.className = "dynamic-image";
+            card.appendChild(img);
+        }
+
+        contentDiv.appendChild(card);
+    });
+}
+
+// === Push form data to Clappia ===
+form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const field1 = document.getElementById("field1").value;
+    const field2 = document.getElementById("field2").value;
+
+    try {
+        const res = await fetch(`https://api.clappia.com/v1/apps/${APP_ID}/pages/${PAGE_ID}/records`, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${API_KEY}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ field1, field2 })
+        });
+        const result = await res.json();
+        alert("Data submitted successfully!");
+        fetchData(); // refresh content
+        form.reset();
+    } catch (err) {
+        alert("Error submitting data: " + err);
+    }
+});
+
+// Load content on page load
+fetchData();
+</script>
+</body>
+</html>
