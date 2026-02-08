@@ -3,58 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IXCreamPie</title>
+<title>IXCreamPie Web</title>
 <style>
-body {
-    font-family: Arial, sans-serif;
-    margin: 20px;
-    background: #fdfdfd;
-}
-h1, h2 {
-    text-align: center;
-}
-#content {
-    border: 1px solid #ccc;
-    padding: 15px;
-    margin-bottom: 20px;
-}
-.card {
-    border: 1px solid #aaa;
-    margin: 10px;
-    padding: 10px;
-}
-img.dynamic-image {
-    max-width: 100%;
-    height: auto;
-}
-form {
-    display: flex;
-    flex-direction: column;
-    max-width: 400px;
-    margin: 0 auto;
-}
-form input, form button {
-    margin: 5px 0;
-    padding: 10px;
-    font-size: 16px;
-}
-button {
-    cursor: pointer;
-    background-color: #007BFF;
-    color: white;
-    border: none;
-}
-button:hover {
-    background-color: #0056b3;
-}
+body { font-family: Arial, sans-serif; margin: 20px; background:#fdfdfd; }
+h1, h2 { text-align:center; }
+#content { border:1px solid #ccc; padding:15px; margin-bottom:20px; }
+.card { border:1px solid #aaa; margin:10px; padding:10px; }
+img.dynamic-image { max-width:100%; height:auto; }
+form { display:flex; flex-direction:column; max-width:400px; margin:0 auto; }
+form input, form button { margin:5px 0; padding:10px; font-size:16px; }
+button { cursor:pointer; background:#007BFF; color:white; border:none; }
+button:hover { background:#0056b3; }
 </style>
 </head>
 <body>
-<h1>IXCreamPie Page</h1>
-
-<div id="content">
-    <p>Loading content...</p>
-</div>
+<h1>IXCreamPie Web</h1>
+<div id="content"><p>Loading content...</p></div>
 
 <h2>Submit Data</h2>
 <form id="ixForm">
@@ -65,18 +29,16 @@ button:hover {
 
 <script>
 // === Configuration ===
-const API_KEY = "YOUR_API_KEY"; // Replace with your Clappia API key
-const WORKSPACE_ID = "IXC618193";
-const APP_ID = "UNY991094";
-const PAGE_ID = "UNY991094"; // single-page app
+const API_URL = "https://api.clappia.com/v1/apps/UNY991094/pages/UNY991094/records"; // Your Clappia API endpoint
+const API_KEY = "YOUR_API_KEY"; // For front-end only: optional; better hidden via proxy
 
 const contentDiv = document.getElementById("content");
 const form = document.getElementById("ixForm");
 
-// === Fetch data from Clappia API ===
+// Fetch data from Clappia
 async function fetchData() {
     try {
-        const res = await fetch(`https://api.clappia.com/v1/apps/${APP_ID}/pages/${PAGE_ID}/records`, {
+        const res = await fetch(API_URL, {
             method: "GET",
             headers: {
                 "Authorization": `Bearer ${API_KEY}`,
@@ -90,43 +52,38 @@ async function fetchData() {
     }
 }
 
-// === Render data dynamically ===
+// Render data dynamically
 function renderData(data) {
     if (!data || !data.records || data.records.length === 0) {
         contentDiv.innerHTML = "<p>No data found.</p>";
         return;
     }
-
     contentDiv.innerHTML = "";
     data.records.forEach(record => {
         const card = document.createElement("div");
         card.className = "card";
-
         card.innerHTML = `
             <p><strong>Field1:</strong> ${record.field1 || ""}</p>
             <p><strong>Field2:</strong> ${record.field2 || ""}</p>
         `;
-
-        // Render image if present
         if (record.image_url) {
             const img = document.createElement("img");
             img.src = record.image_url;
             img.className = "dynamic-image";
             card.appendChild(img);
         }
-
         contentDiv.appendChild(card);
     });
 }
 
-// === Push form data to Clappia ===
+// Push form data to Clappia
 form.addEventListener("submit", async e => {
     e.preventDefault();
     const field1 = document.getElementById("field1").value;
     const field2 = document.getElementById("field2").value;
 
     try {
-        const res = await fetch(`https://api.clappia.com/v1/apps/${APP_ID}/pages/${PAGE_ID}/records`, {
+        const res = await fetch(API_URL, {
             method: "POST",
             headers: {
                 "Authorization": `Bearer ${API_KEY}`,
@@ -136,7 +93,7 @@ form.addEventListener("submit", async e => {
         });
         const result = await res.json();
         alert("Data submitted successfully!");
-        fetchData(); // refresh content
+        fetchData(); // refresh
         form.reset();
     } catch (err) {
         alert("Error submitting data: " + err);
